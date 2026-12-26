@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cada proveedor manda su Excel como quiere, por Lucas Bermejo Martín</title>
+<meta name="description" content="Cómo funciona un importador que lee las tarifas de cualquier proveedor y las pasa a un único formato, y qué aprendí haciéndolo.">
+<meta property="og:title" content="Cada proveedor manda su Excel como quiere, por Lucas Bermejo Martín">
+<meta property="og:description" content="Cómo funciona un importador que lee las tarifas de cualquier proveedor y las pasa a un único formato, y qué aprendí haciéndolo.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://lucasbermejo.github.io/blog/excel-proveedores.html">
+<meta property="og:image" content="https://lucasbermejo.github.io/img/compartir.jpg">
+<link rel="canonical" href="https://lucasbermejo.github.io/blog/excel-proveedores.html">
+<meta name="theme-color" content="#14203a">
+<link rel="icon" href="../img/balon.svg" type="image/svg+xml">
+<link rel="icon" href="../img/icono.png" type="image/png" sizes="180x180">
+<link rel="apple-touch-icon" href="../img/icono.png">
+<link rel="stylesheet" href="../estilos.css">
+</head>
+<body>
+<header class="barra"><div class="caja"><a class="marca" href="../index.html">Lucas Bermejo Martín</a><nav aria-label="Secciones"><a href="../index.html#proyectos">Proyectos</a><a href="../index.html#cv">CV</a><a href="../index.html#blog">Blog</a><a href="../index.html#contacto">Contacto</a></nav></div></header>
+<main class="post"><article class="caja">
+<h1>Cada proveedor manda su Excel como quiere</h1>
+<p class="fecha">Lucas Bermejo Martín, 26 de diciembre de 2026</p>
+<p>Una empresa que compra a varios proveedores recibe cada poco un Excel con los precios nuevos. Todos cuentan lo mismo, qué producto es y cuánto cuesta, pero ninguno lo cuenta igual. Y alguien tiene que pasarlo al programa de gestión.</p>
+<p>A mano es lento y es fácil equivocarse. Por eso, implantando un ERP con Odoo, hice un módulo que lee el archivo de cualquier proveedor y lo deja en el formato de la empresa. Aquí cuento cómo funciona y qué aprendí. Está probado y pendiente de ponerse en marcha. Los proveedores, productos y precios de los ejemplos son inventados.</p>
+<h2>El problema, con dos archivos</h2>
+<div class="tabla"><table><caption>Lo que manda Luminor</caption><tr><th>Ref. fabricante</th><th>Descripción</th><th>PVP</th><th>Precio neto</th></tr><tr><td>LM-100</td><td>Lámpara de mesa</td><td>49,90 €</td><td>24,95 €</td></tr><tr><td>LM-240</td><td>Foco industrial</td><td>2.419,48 €</td><td>1.209,74 €</td></tr><tr><td>LM-310</td><td>Aplique de pared</td><td>35,00 €</td><td></td></tr></table></div>
+<div class="tabla"><table><caption>Lo que manda Cablenova</caption><tr><th>Artículo</th><th>Nombre</th><th>Marca</th><th>Coste</th><th>Ud. mín.</th><th>Entrega</th></tr><tr><td>CN-7</td><td>Manguera 3 x 2,5</td><td>Norcable</td><td>1.85</td><td>100</td><td>4</td></tr><tr><td>CN-9</td><td>Regleta de 6 tomas</td><td>Norcable</td><td>7.2</td><td>10</td><td>4</td></tr></table></div>
+<p>Las columnas se llaman distinto, y cada uno incluye datos que el otro no da. Uno escribe los precios con coma y símbolo del euro y el otro con punto. Y al aplique le falta el precio.</p>
+<h2>Cómo funciona</h2>
+<figure class="flujo" role="group" aria-label="Recorrido de un archivo, desde que llega hasta el resumen final"><div class="par"><p><b>Excel de Luminor</b>4 columnas, precios con coma</p><p><b>CSV de Cablenova</b>6 columnas, precios con punto</p></div><p><b>1. Traducir</b>Se indica qué es cada columna. Solo la primera vez que llega ese proveedor.</p><p><b>2. Revisar</b>El programa limpia textos y números y mira si falta algo.</p><div class="par"><p class="ok"><b>3. Con precio</b>Se crea el producto si es nuevo, y se crea o actualiza su precio.</p><p class="falta"><b>3. Sin precio</b>No se inventa nada: pasa a la lista de precios por pedir.</p></div><p class="fin"><b>4. Resumen</b>Cuántas líneas se han leído, qué ha cambiado y qué queda pendiente.</p></figure>
+<p>Lo pensé para alguien que no programa. No hay que preparar el archivo antes ni pedirle al proveedor que cambie nada.</p>
+<h2>Traducir una vez y recordarlo</h2>
+<p>Lo tentador es que el programa adivine las columnas por el nombre. Pero «Precio» puede ser lo que cobra el proveedor o lo que recomienda el fabricante, y equivocarse ahí sale caro. Así que pregunta: enseña las columnas que ha encontrado y la persona indica qué es cada una.</p>
+<div class="tabla"><table><caption>La misma información, con el nombre que le da cada uno</caption><tr><th>En la empresa</th><th>Luminor</th><th>Cablenova</th></tr><tr><td>Referencia</td><td>Ref. fabricante</td><td>Artículo</td></tr><tr><td>Descripción</td><td>Descripción</td><td>Nombre</td></tr><tr><td>Coste</td><td>Precio neto</td><td>Coste</td></tr><tr><td>Precio de catálogo</td><td>PVP</td><td><span class="no">no lo trae</span></td></tr><tr><td>Marca</td><td><span class="no">no lo trae</span></td><td>Marca</td></tr><tr><td>Cantidad mínima</td><td><span class="no">no lo trae</span></td><td>Ud. mín.</td></tr><tr><td>Plazo de entrega</td><td><span class="no">no lo trae</span></td><td>Entrega</td></tr></table></div>
+<p>Solo son obligatorias la referencia y el coste. Esa traducción se guarda con el proveedor, y la próxima vez que llegue un archivo suyo ya sale rellena. Preguntar una vez es una molestia pequeña. Preguntar cada vez cansaría a cualquiera.</p>
+<h2>Un número no siempre parece un número</h2>
+<p>«1.209,74 €», «1,209.74» y «1209,74» son el mismo precio. Si aparecen un punto y una coma, el que va más a la derecha es el decimal. También hay que quitar símbolos y unos espacios invisibles que se cuelan al copiar y pegar, y que hacen que dos referencias iguales parezcan distintas.</p>
+<h2>Vacío no es cero</h2>
+<p>Este es el detalle que más importa. Al aplique de Luminor le falta el precio. Lo fácil es guardar un 0, y es justo lo que no hay que hacer: un coste de cero dice que el producto es gratis, y cualquier cálculo de margen lo daría por bueno. Un vacío dice que no lo sabemos.</p>
+<p>Por eso, si falta el coste, el producto se puede dar de alta, pero sin precio de compra, y aparece en una lista para reclamárselo al proveedor.</p>
+<h2>Actualizar sin duplicar ni pisar</h2>
+<p>El mismo proveedor manda su lista muchas veces, así que importar dos veces no puede crear dos precios. Si el producto ya tiene precio de ese proveedor, se actualiza; si no, se crea. Además, el precio de catálogo se renueva siempre, porque es un dato del fabricante, pero el de venta no se toca: ese lo decide la empresa.</p>
+<p>También importa el tamaño. Con un catálogo de miles de líneas, buscar los productos uno a uno son miles de consultas a la base de datos. El importador los busca y los guarda en grupos de 500.</p>
+<h2>Contar lo que ha pasado</h2>
+<p>Al terminar no pone solo «importación completada». Dice cuántas líneas ha leído, qué ha cambiado y qué ha dejado sin hacer:</p>
+<div class="resumen"><dl><dt>Filas leídas</dt><dd>3</dd><dt>Productos creados</dt><dd>1</dd><dt>Precios creados</dt><dd>1</dd><dt>Precios actualizados</dt><dd>1</dd><dt>Sin precio en el archivo</dt><dd>1</dd><dt>Errores</dt><dd>0</dd></dl><p>Sin precio: fila 4, LM-310. Hay que pedírselo al proveedor.</p></div>
+<p>Ese resumen ya me ha servido a mí. Un producto puede tener por error dos precios del mismo proveedor, y al principio el programa actualizaba uno y dejaba el otro viejo sin decir nada. Ahora los cuenta y avisa.</p>
+<h2>Con qué está hecho</h2>
+<p>Es un módulo de Odoo 19, programado en Python y XML, con PostgreSQL como base de datos. Los Excel los lee con la librería openpyxl. Lo pruebo en Docker, y el código lo llevo con Git.</p>
+<h2>Lo que me llevo</h2>
+<p>Leer un Excel es la parte fácil. Lo difícil es decidir qué hacer cuando algo no encaja, y casi nunca es una decisión técnica: hay que entender cómo trabaja la empresa. Prefiero un programa que se para y pregunta a uno que siempre termina bien y de vez en cuando guarda mal un precio.</p>
+<p>Si te has peleado con algo parecido, <a href="mailto:lucasby015@gmail.com">me encantará que me lo cuentes</a>.</p>
+</article></main></body></html>
