@@ -49,9 +49,9 @@ section{padding:clamp(72px,10vw,128px) 0}
 .sobre figure{margin:0}
 .sobre aside{display:grid;gap:32px;padding-top:8px}
 figcaption{font-size:15px;color:var(--gris);margin-top:10px}
-.ficha{margin:36px 0 0;border-top:2px solid var(--tinta)}
+.ficha{margin:0 0 30px;border-top:2px solid var(--tinta)}
 .ficha div{display:grid;grid-template-columns:120px 1fr;gap:16px;padding:12px 0;border-bottom:1px solid var(--linea)}
-.ficha dt{font-weight:700}.ficha dd{margin:0}
+.ficha dt{font-weight:700}.ficha dd{margin:0;text-wrap:balance}
 
 /* La jugada */
 .jugada{background:var(--pista);color:#fff;padding-bottom:clamp(40px,6vw,80px)}
