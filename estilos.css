@@ -62,7 +62,7 @@ figcaption{font-size:15px;color:var(--gris);margin-top:10px}
 .fijo svg{width:100%;height:auto;max-height:calc(100svh - 150px);overflow:visible}
 .leyenda{display:flex;flex-wrap:wrap;gap:6px 22px;margin:14px 0 0;font-size:15px}
 .leyenda span{display:inline-flex;gap:8px;align-items:center}
-.paso{min-height:80svh;display:flex;flex-direction:column;justify-content:center;padding:24px 0}
+.paso{min-height:68svh;display:flex;flex-direction:column;justify-content:center;padding:24px 0}
 .paso h3{font:400 clamp(30px,3.4vw,42px)/1.1 Anton,Impact,sans-serif;margin-bottom:6px}
 .paso .donde{font-weight:700;font-size:18px;margin-bottom:16px}
 .paso ul{padding-left:20px;margin:0 0 1em}.paso li{margin-bottom:9px}
